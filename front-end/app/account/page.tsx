@@ -47,7 +47,7 @@ export default function AccountPage() {
         </header>
         <div className="ordi-account__signed-grid">
           <article className="ordi-acard">
-            <MonoTag>↘ ORDERS</MonoTag>
+            <MonoTag>ORDERS</MonoTag>
             <h2 className="ordi-display-sm">Recent</h2>
             <ul className="ordi-orderlist">
               <li>
@@ -71,25 +71,25 @@ export default function AccountPage() {
             </ul>
           </article>
           <article className="ordi-acard">
-            <MonoTag>↘ WISHLIST</MonoTag>
+            <MonoTag>WISHLIST</MonoTag>
             <h2 className="ordi-display-sm">Saved</h2>
             <ul className="ordi-orderlist">
               <li>
-                <span>N°02</span>
+                <span>N°06</span>
                 <span>HOT DILF 50ml</span>
                 <span>—</span>
                 <span>1,890</span>
               </li>
               <li>
-                <span>N°05</span>
-                <span>SKIN SCENT 50ml</span>
-                <span>{t.coming_soon.toUpperCase()}</span>
-                <span>2,190</span>
+                <span>N°01</span>
+                <span>CLOUD FON 50ml</span>
+                <span>—</span>
+                <span>1,690</span>
               </li>
             </ul>
           </article>
           <article className="ordi-acard ordi-acard--member">
-            <MonoTag>↘ MEMBERSHIP</MonoTag>
+            <MonoTag>MEMBERSHIP</MonoTag>
             <div className="ordi-tier">
               <span>TIER</span>
               <h2 className="ordi-display-lg">
@@ -104,11 +104,11 @@ export default function AccountPage() {
               href="/membership"
               className="ordi-btn ordi-btn--ghost ordi-btn--sm"
             >
-              View benefits →
+              View benefits
             </Link>
           </article>
           <article className="ordi-acard">
-            <MonoTag>↘ ADDRESSES</MonoTag>
+            <MonoTag>ADDRESSES</MonoTag>
             <div className="ordi-addr">
               <div>P. Sukhumvit</div>
               <div>61/2 Sukhumvit Soi 31</div>
@@ -159,7 +159,7 @@ export default function AccountPage() {
                 : <span>เป็น <em>Ous</em></span>}
           </h1>
           <p className="ordi-auth__notice">
-            <MonoTag>↘ COMING IN PHASE 2</MonoTag>
+            <MonoTag>COMING IN PHASE 2</MonoTag>
             <span>{phase2Notice}</span>
           </p>
           {mode === 'sign-up' && (
@@ -187,7 +187,7 @@ export default function AccountPage() {
             disabled
             aria-disabled="true"
           >
-            {mode === 'sign-in' ? t.cta.sign_in : t.cta.sign_up} →
+            {mode === 'sign-in' ? t.cta.sign_in : t.cta.sign_up}
           </button>
           {mode === 'sign-in' && (
             <span className="ordi-auth__forgot is-disabled">

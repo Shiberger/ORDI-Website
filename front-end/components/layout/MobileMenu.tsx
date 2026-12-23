@@ -5,10 +5,11 @@ import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 import { useApp } from '@/lib/context/AppContext'
 import { CHECKOUT_ENABLED, SHOPEE_STORE_URL } from '@/lib/commerce'
+import { BrandMark } from '@/components/ui/BrandMark'
 import { cn } from '@/lib/utils'
 
 export function MobileMenu() {
-  const { menuOpen, setMenuOpen, setDrawerOpen, cartCount, t } = useApp()
+  const { menuOpen, setMenuOpen, setDrawerOpen, cartCount, t, lang } = useApp()
   const pathname = usePathname()
 
   useEffect(() => {
@@ -44,23 +45,19 @@ export function MobileMenu() {
       className={cn('ordi-mobilemenu', menuOpen && 'is-open')}
       role="dialog"
       aria-modal="true"
-      aria-hidden={!menuOpen}
+      aria-label={lang === 'en' ? 'Menu' : 'เมนู'}
+      inert={!menuOpen}
     >
       <header className="ordi-mobilemenu__head">
-        <Link href="/" onClick={close} className="ordi-mobilemenu__brand ordi-wordmark">
-          <span className="ordi-wordmark__o">O</span>RDI
+        <Link href="/" onClick={close} className="ordi-mobilemenu__brand">
+          <BrandMark />
         </Link>
-        <button
-          type="button"
-          className="ordi-mobilemenu__close"
-          aria-label="Close menu"
-          onClick={close}
-        >
-          Close ✕
+        <button type="button" className="ordi-mobilemenu__close" onClick={close}>
+          {lang === 'en' ? 'Close' : 'ปิด'}
         </button>
       </header>
 
-      <nav className="ordi-mobilemenu__links">
+      <nav className="ordi-mobilemenu__links" aria-label="Main">
         {links.map((l) => {
           const isActive = pathname === l.href || pathname.startsWith(`${l.href}/`)
           return (
@@ -68,7 +65,8 @@ export function MobileMenu() {
               key={l.href}
               href={l.href}
               onClick={close}
-              className={cn('ordi-mobilemenu__link', isActive && 'is-active')}
+              aria-current={isActive ? 'page' : undefined}
+              className="ordi-mobilemenu__link"
             >
               {l.label}
             </Link>
@@ -78,23 +76,25 @@ export function MobileMenu() {
 
       <footer className="ordi-mobilemenu__foot">
         {CHECKOUT_ENABLED ? (
-          <button type="button" className="ordi-mobilemenu__cart" onClick={openCart}>
-            <span>{t.nav.cart}</span>
-            <span>[{String(cartCount).padStart(2, '0')}]</span>
+          <button
+            type="button"
+            className="ordi-btn ordi-btn--primary ordi-btn--full"
+            onClick={openCart}
+          >
+            {t.nav.cart} ({cartCount})
           </button>
         ) : (
           <a
-            className="ordi-mobilemenu__cart"
+            className="ordi-btn ordi-btn--primary ordi-btn--full"
             href={SHOPEE_STORE_URL}
             target="_blank"
             rel="noopener noreferrer"
             onClick={close}
           >
-            <span>Shopee</span>
-            <span>↗</span>
+            {t.cta.order_on_shopee}
           </a>
         )}
-        <span className="ordi-mobilemenu__origin">{t.origin}</span>
+        <p>{t.origin}</p>
       </footer>
     </div>
   )

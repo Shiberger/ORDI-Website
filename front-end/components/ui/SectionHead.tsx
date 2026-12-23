@@ -1,19 +1,14 @@
 import type { ReactNode } from 'react'
-import { MonoTag } from './MonoTag'
 
 type Props = {
-  kicker: ReactNode
   title: ReactNode
   right?: ReactNode
 }
 
-export function SectionHead({ kicker, title, right }: Props) {
+export function SectionHead({ title, right }: Props) {
   return (
     <header className="ordi-secthead">
-      <div className="ordi-secthead__left">
-        <MonoTag>{kicker}</MonoTag>
-        <h2 className="ordi-display-md">{title}</h2>
-      </div>
+      <h2 className="ordi-display-lg">{title}</h2>
       {right && <div className="ordi-secthead__right">{right}</div>}
     </header>
   )

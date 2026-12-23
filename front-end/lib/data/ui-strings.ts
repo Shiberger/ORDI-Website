@@ -6,11 +6,8 @@ export type UIStrings = {
   origin: string
   nav: { shop: string; journal: string; about: string; contact: string; account: string; cart: string }
   contact: {
-    kicker: string
-    title_lines: [string, string, string]
+    title_lines: [string, string]
     lede: string
-    channels_kicker: string
-    studio_kicker: string
     studio_title: string
     studio_body: string
     studio_hours_label: string
@@ -23,6 +20,7 @@ export type UIStrings = {
   }
   cta: {
     shop_all: string
+    discover: string
     add_to_cart: string
     order_on_shopee: string
     sold_out: string
@@ -37,6 +35,7 @@ export type UIStrings = {
   }
   product: {
     notes_title: string
+    notes_unranked: string
     top: string
     heart: string
     base: string
@@ -48,6 +47,8 @@ export type UIStrings = {
   }
   coming_soon: string
   shopee_note: string
+  price_on_shopee: string
+  from: string
   now_available: string
   sold_out: string
   empty_cart: string
@@ -67,6 +68,7 @@ export const uiStrings: Record<Lang, UIStrings> = {
     nav: { shop: 'Shop', journal: 'Journal', about: 'About', contact: 'Contact', account: 'Account', cart: 'Cart' },
     cta: {
       shop_all: 'Shop the collection',
+      discover: 'Discover',
       add_to_cart: 'Add to cart',
       order_on_shopee: 'Order on Shopee',
       sold_out: 'Notify me',
@@ -80,7 +82,8 @@ export const uiStrings: Record<Lang, UIStrings> = {
       wishlisted: 'Saved',
     },
     product: {
-      notes_title: 'Olfactive Pyramid',
+      notes_title: 'How it unfolds',
+      notes_unranked: 'What you will smell',
       top: 'Top',
       heart: 'Heart',
       base: 'Base',
@@ -91,12 +94,9 @@ export const uiStrings: Record<Lang, UIStrings> = {
       story: 'Note from the perfumer',
     },
     contact: {
-      kicker: '↘ CONTACT · ORDI ATELIER',
-      title_lines: ['Talk to us', 'where you', 'already are.'],
+      title_lines: ['Talk to us', 'where you already are.'],
       lede:
-        "We answer most messages within a day. For orders, fragrance questions, or anything else — pick the channel you already use.",
-      channels_kicker: '↘ CHANNELS',
-      studio_kicker: '↘ THE STUDIO',
+        "We answer most messages within a day. For orders, fragrance questions or anything else, pick the channel you already use.",
       studio_title: 'Bangkok, Thailand',
       studio_body:
         'A one-room studio on Sukhumvit. We work by appointment only — drop us a line first and we will arrange a quiet visit.',
@@ -110,6 +110,8 @@ export const uiStrings: Record<Lang, UIStrings> = {
     },
     coming_soon: 'Coming soon',
     shopee_note: 'Orders and payment are handled on our official Shopee store.',
+    price_on_shopee: 'See the price on Shopee',
+    from: 'From',
     now_available: 'Now available',
     sold_out: 'Sold out',
     empty_cart: 'Your cart is empty.',
@@ -124,9 +126,10 @@ export const uiStrings: Record<Lang, UIStrings> = {
     brand_short: 'ORDI',
     brand_full: 'OUT OF ORDINARY ONLY OUS',
     origin: 'ผลิตในกรุงเทพมหานคร ประเทศไทย',
-    nav: { shop: 'สินค้า', journal: 'บันทึก', about: 'เกี่ยวกับเรา', contact: 'ติดต่อ', account: 'บัญชี', cart: 'ตะกร้า' },
+    nav: { shop: 'น้ำหอม', journal: 'บันทึก', about: 'เกี่ยวกับเรา', contact: 'ติดต่อ', account: 'บัญชี', cart: 'ตะกร้า' },
     cta: {
       shop_all: 'ดูคอลเลกชั่นทั้งหมด',
+      discover: 'ทำความรู้จัก',
       add_to_cart: 'เพิ่มลงตะกร้า',
       order_on_shopee: 'สั่งซื้อผ่าน Shopee',
       sold_out: 'แจ้งเตือนเมื่อมีสินค้า',
@@ -140,7 +143,8 @@ export const uiStrings: Record<Lang, UIStrings> = {
       wishlisted: 'บันทึกแล้ว',
     },
     product: {
-      notes_title: 'พีรามิดกลิ่น',
+      notes_title: 'กลิ่นค่อย ๆ เปิดออก',
+      notes_unranked: 'กลิ่นที่คุณจะได้พบ',
       top: 'กลิ่นแรก',
       heart: 'กลิ่นกลาง',
       base: 'กลิ่นปลาย',
@@ -151,12 +155,9 @@ export const uiStrings: Record<Lang, UIStrings> = {
       story: 'บันทึกจากนักปรุง',
     },
     contact: {
-      kicker: '↘ ติดต่อ · ORDI ATELIER',
-      title_lines: ['คุยกับเรา', 'ผ่านช่องทาง', 'ที่คุณคุ้นเคย'],
+      title_lines: ['คุยกับเรา', 'ผ่านช่องทางที่คุณคุ้นเคย'],
       lede:
         'เราตอบข้อความส่วนใหญ่ภายในหนึ่งวัน ไม่ว่าจะสอบถามเรื่องสั่งซื้อ กลิ่น หรือเรื่องอื่น ๆ เลือกช่องทางที่คุณสะดวกได้เลย',
-      channels_kicker: '↘ ช่องทางติดต่อ',
-      studio_kicker: '↘ สตูดิโอ',
       studio_title: 'กรุงเทพมหานคร ประเทศไทย',
       studio_body:
         'สตูดิโอห้องเดียวบนถนนสุขุมวิท เราเปิดเฉพาะการนัดหมายล่วงหน้า ทักหาเราก่อนแล้วเรานัดวันให้คุณมาเยี่ยมแบบเงียบ ๆ',
@@ -170,6 +171,8 @@ export const uiStrings: Record<Lang, UIStrings> = {
     },
     coming_soon: 'เร็วๆ นี้',
     shopee_note: 'สั่งซื้อและชำระเงินผ่านร้านค้าทางการของเราบน Shopee',
+    price_on_shopee: 'ดูราคาบน Shopee',
+    from: 'เริ่มต้น',
     now_available: 'วางจำหน่ายแล้ว',
     sold_out: 'สินค้าหมด',
     empty_cart: 'ตะกร้าของคุณว่างเปล่า',

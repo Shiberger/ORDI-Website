@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useApp } from '@/lib/context/AppContext'
-import { MonoTag } from '@/components/ui/MonoTag'
+import { JournalCard } from '@/components/journal/JournalCard'
+import { getJournalImage } from '@/lib/data/journal-images'
 import { BottleSlot } from '@/components/ui/BottleSlot'
 import FeatureImage from '@/assets/journal/cloud-fon_feature_article.webp'
 
@@ -12,24 +13,13 @@ export default function JournalPage() {
   return (
     <main className="ordi-journal">
       <header className="ordi-journal__head">
-        <MonoTag>↘ JOURNAL · NOTES FROM THE STUDIO</MonoTag>
         <h1 className="ordi-display-xl">
           {lang === 'en' ? (
-            <span>
-              Slowly,
-              <br />
-              <em>about</em>
-              <br />
-              smelling.
-            </span>
+            <>
+              Slowly, <em>about smelling</em>
+            </>
           ) : (
-            <span>
-              ช้าๆ
-              <br />
-              <em>เกี่ยวกับ</em>
-              <br />
-              การได้กลิ่น
-            </span>
+            'ช้า ๆ เกี่ยวกับการได้กลิ่น'
           )}
         </h1>
       </header>
@@ -44,27 +34,17 @@ export default function JournalPage() {
           />
         </div>
         <div className="ordi-journal__feature-copy">
-          <MonoTag>
-            {feature.number} · {feature.date}
-          </MonoTag>
-          <h2 className="ordi-display-md">{feature.title[lang]}</h2>
+          <h2 className="ordi-display-lg">{feature.title[lang]}</h2>
           <p>{feature.excerpt[lang]}</p>
-          <MonoTag>↗ READ · {feature.readtime}</MonoTag>
+          <p className="ordi-jcard__meta">
+            {feature.date} · {feature.readtime}
+          </p>
         </div>
       </Link>
 
-      <div className="ordi-journal__list">
+      <div className="ordi-jgrid">
         {journal.slice(1).map((j) => (
-          <Link href={`/journal/${j.slug}`} className="ordi-jcard ordi-jcard--list" key={j.id}>
-            <div className="ordi-jcard__meta">
-              <MonoTag>{j.number}</MonoTag>
-              <span>{j.date}</span>
-              <span>{j.readtime}</span>
-            </div>
-            <h3 className="ordi-jcard__title">{j.title[lang]}</h3>
-            <p>{j.excerpt[lang]}</p>
-            <MonoTag>↗ READ</MonoTag>
-          </Link>
+          <JournalCard key={j.id} entry={j} image={getJournalImage(j.slug)} />
         ))}
       </div>
     </main>

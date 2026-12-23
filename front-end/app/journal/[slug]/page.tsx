@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getJournal, getJournalBySlug, getJournalSlugs } from '@/lib/data/catalog'
+import { getJournalImage } from '@/lib/data/journal-images'
 import { JournalArticle } from '@/components/journal/JournalArticle'
 
 type Params = { slug: string }
@@ -21,12 +22,14 @@ export async function generateMetadata({
   const { slug } = await params
   const entry = await getJournalBySlug(slug)
   if (!entry) return {}
+  const share = getJournalImage(entry.slug)?.src
   return {
-    title: `${entry.title.en} — Journal`,
+    title: entry.title.en,
     description: entry.excerpt.en,
     openGraph: {
-      title: `${entry.title.en} — ORDI Journal`,
+      title: `${entry.title.en} | ORDI Journal`,
       description: entry.excerpt.en,
+      ...(share && { images: [share] }),
     },
   }
 }

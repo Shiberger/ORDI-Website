@@ -2,76 +2,55 @@
 
 import Link from 'next/link'
 import { useApp } from '@/lib/context/AppContext'
+import { SHOPEE_STORE_URL } from '@/lib/commerce'
+import { INSTAGRAM_URL, TIKTOK_URL } from '@/lib/social'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { LangToggle } from '@/components/ui/LangToggle'
 
 export function Footer() {
-  const { t, lang, setLang } = useApp()
+  const { t, lang } = useApp()
+  const en = lang === 'en'
+
+  const follow = [
+    { href: INSTAGRAM_URL, label: 'Instagram' },
+    { href: TIKTOK_URL, label: 'TikTok' },
+    { href: SHOPEE_STORE_URL, label: 'Shopee' },
+  ]
+
   return (
     <footer className="ordi-footer">
       <div className="ordi-footer__top">
-        <div className="ordi-footer__brand">
-          <div className="ordi-footer__brandmark ordi-wordmark">
-            <span className="ordi-wordmark__o">O</span>RDI
-          </div>
-          <div className="ordi-footer__brandsub">{t.brand_full}</div>
-        </div>
-        <div className="ordi-footer__cols">
+        <Link href="/" className="ordi-footer__brand">
+          <BrandMark variant="lockup" />
+        </Link>
+        <nav className="ordi-footer__cols" aria-label="Footer">
           <div className="ordi-footer__col">
-            <div className="ordi-footer__h">Shop</div>
-            <Link href="/shop">All fragrances</Link>
-            <Link href="/shop">50 ml</Link>
-            <Link href="/shop">12 ml travel</Link>
-            <Link href="/shop">Discovery set</Link>
+            <h2>{t.nav.shop}</h2>
+            <Link href="/shop">{en ? 'All fragrances' : 'น้ำหอมทั้งหมด'}</Link>
+            <Link href="/shop?size=50">50 ml</Link>
+            <Link href="/shop?size=12">12 ml</Link>
           </div>
           <div className="ordi-footer__col">
-            <div className="ordi-footer__h">Company</div>
-            <Link href="/about">About</Link>
-            <Link href="/journal">Journal</Link>
-            <Link href="/contact">Contact</Link>
+            <h2>ORDI</h2>
+            <Link href="/about">{t.nav.about}</Link>
+            <Link href="/journal">{t.nav.journal}</Link>
+            <Link href="/contact">{t.nav.contact}</Link>
           </div>
           <div className="ordi-footer__col">
-            <div className="ordi-footer__h">Care</div>
-            <a
-              href="https://shopee.co.th/ordi.bkk#product_list"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Shipping
-            </a>
+            <h2>{en ? 'Follow' : 'ติดตาม'}</h2>
+            {follow.map((f) => (
+              <a key={f.href} href={f.href} target="_blank" rel="noopener noreferrer">
+                {f.label}
+              </a>
+            ))}
           </div>
-          <div className="ordi-footer__col">
-            <div className="ordi-footer__h">Newsletter</div>
-            <div className="ordi-footer__news">
-              <input placeholder="your@email" />
-              <button type="button">→</button>
-            </div>
-            <div className="ordi-footer__newssub">Slow updates. Never daily.</div>
-          </div>
-        </div>
+        </nav>
       </div>
       <div className="ordi-footer__bottom">
-        <div>© ORDI ATELIER {new Date().getFullYear()}</div>
-        <div className="ordi-footer__origin">{t.origin}</div>
-        <div className="ordi-footer__lang" role="group" aria-label="Language">
-          <button
-            type="button"
-            className={`ordi-footer__langbtn${lang === 'en' ? ' is-active' : ''}`}
-            onClick={() => setLang('en')}
-            aria-pressed={lang === 'en'}
-          >
-            EN
-          </button>
-          <span aria-hidden="true">·</span>
-          <button
-            type="button"
-            className={`ordi-footer__langbtn${lang === 'th' ? ' is-active' : ''}`}
-            onClick={() => setLang('th')}
-            aria-pressed={lang === 'th'}
-          >
-            TH
-          </button>
-          <span aria-hidden="true">·</span>
-          <span>{lang === 'en' ? 'Showing English' : 'กำลังแสดงภาษาไทย'}</span>
-        </div>
+        {/* Pages are prerendered, so the year may tick over before a rebuild. */}
+        <span suppressHydrationWarning>© {new Date().getFullYear()} ORDI</span>
+        <span className="ordi-footer__origin">{t.origin}</span>
+        <LangToggle />
       </div>
     </footer>
   )

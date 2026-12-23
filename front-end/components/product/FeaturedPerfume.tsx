@@ -1,85 +1,74 @@
 'use client'
 
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
 import { useApp } from '@/lib/context/AppContext'
-import { getProductGallery, getProductImage } from '@/lib/data/product-images'
-import { MonoTag } from '@/components/ui/MonoTag'
+import { getFragranceArt, getProductImage } from '@/lib/data/gallery'
+import { noteTiers, priceFrom } from '@/lib/product'
 import { BottleSlot } from '@/components/ui/BottleSlot'
-import { formatPrice } from '@/lib/utils'
+import { cn, formatPrice, isDarkHue } from '@/lib/utils'
 import type { Product } from '@/types/product'
 
 type Props = { product: Product }
 
 /**
- * The home-page launch band — one fragrance on ink, above the collection grid,
- * so a visitor meets a whole perfume before scrolling through the catalogue.
- * Which product lands here is the `featured` flag, set from the dashboard.
+ * The home-page feature — one fragrance on its own colour, ahead of the
+ * collection. Which product lands here is the `featured` flag, set from the
+ * dashboard.
  */
 export function FeaturedPerfume({ product: p }: Props) {
   const { t, lang } = useApp()
-  const from = p.sizes.length ? Math.min(...p.sizes.map((s) => s.price)) : null
+  const art = getFragranceArt(p.id)
+  const from = priceFrom(p)
   const href = `/shop/${p.id}`
-  const isSoon = p.status === 'coming-soon'
-
-  // A campaign still frames the band better than the catalogue crop when the
-  // shoot has one; otherwise the regular bottle shot carries it.
-  const art = getProductGallery(p.id)[0]?.image ?? getProductImage(p)
-
-  const chip = isSoon ? t.coming_soon : p.status === 'sold-out' ? t.sold_out : t.now_available
+  const status =
+    p.status === 'coming-soon'
+      ? t.coming_soon
+      : p.status === 'sold-out'
+        ? t.sold_out
+        : t.now_available
 
   return (
-    <section className="ordi-featured" data-reveal>
-      <div className="ordi-featured__grid">
-        <Link href={href} className="ordi-featured__media" aria-label={`${p.name} ${p.number}`}>
-          <BottleSlot
-            image={art}
-            placeholder={`${p.name} — campaign still`}
-            alt={`${p.name} ${p.number} — eau de parfum`}
-            sizes="(max-width: 768px) 100vw, 680px"
-            quality={92}
-          />
-          <span className="ordi-featured__num">{p.number}</span>
-          <span className="ordi-featured__chip">{chip.toUpperCase()}</span>
-        </Link>
+    <section
+      className={cn('ordi-featured ordi-bleed', isDarkHue(p.hue) && 'is-dark')}
+      style={{ '--tone': p.hue } as CSSProperties}
+    >
+      <Link href={href} className="ordi-featured__media" tabIndex={-1} aria-hidden="true">
+        <BottleSlot
+          image={art?.campaign ?? art?.moment ?? getProductImage(p)}
+          placeholder={p.name}
+          alt=""
+          sizes="(max-width: 900px) 100vw, 50vw"
+          quality={88}
+        />
+      </Link>
 
-        <div className="ordi-featured__copy">
-          <MonoTag>↘ FEATURED PERFUME · {p.number}</MonoTag>
-
-          <h2 className="ordi-display-lg">
-            <em>{p.name}</em>.
-          </h2>
-
-          <p className="ordi-featured__tagline">{p.tagline[lang]}</p>
-          <p>{p.story[lang]}</p>
-
-          <div className="ordi-featured__notes">
-            <div>
-              <MonoTag>{t.product.top}</MonoTag>
-              {p.notes.top.join(' · ')}
-            </div>
-            <div>
-              <MonoTag>{t.product.heart}</MonoTag>
-              {p.notes.heart.join(' · ')}
-            </div>
-            <div>
-              <MonoTag>{t.product.base}</MonoTag>
-              {p.notes.base.join(' · ')}
-            </div>
-          </div>
-
-          <div className="ordi-featured__foot">
-            <Link href={href} className="ordi-btn ordi-btn--primary">
-              {isSoon ? t.cta.sold_out : t.cta.view_product} →
-            </Link>
-            {from !== null && !isSoon && (
-              <div className="ordi-featured__price">
-                <MonoTag>{lang === 'en' ? 'FROM' : 'เริ่มต้น'}</MonoTag>
-                <span>
-                  {formatPrice(from)} {t.currency}
-                </span>
-              </div>
-            )}
-          </div>
+      <div className="ordi-featured__copy" data-reveal>
+        <p className="ordi-label">{status}</p>
+        <h2 className="ordi-featured__name">
+          {p.name}
+          {art?.nativeName && (
+            <span lang={art.nativeName.lang} className="ordi-native">
+              {art.nativeName.text}
+            </span>
+          )}
+        </h2>
+        <p className="ordi-featured__tagline">{p.tagline[lang]}</p>
+        <p className="ordi-featured__story">{p.story[lang]}</p>
+        <p className="ordi-featured__notes">
+          {noteTiers(p.notes)
+            .flatMap((tier) => tier.notes)
+            .join(', ')}
+        </p>
+        <div className="ordi-featured__foot">
+          <Link href={href} className="ordi-btn ordi-btn--primary">
+            {t.cta.discover} {p.name}
+          </Link>
+          {from !== null && (
+            <span className="ordi-featured__price">
+              {t.from} {formatPrice(from)} {t.currency}
+            </span>
+          )}
         </div>
       </div>
     </section>

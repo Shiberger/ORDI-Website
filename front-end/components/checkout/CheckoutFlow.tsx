@@ -97,7 +97,7 @@ export function CheckoutFlow() {
   return (
     <main className="ordi-checkout">
       <header className="ordi-checkout__head">
-        <MonoTag>↘ CHECKOUT</MonoTag>
+        <MonoTag>CHECKOUT</MonoTag>
         <h1 className="ordi-display-lg">
           Almost <em>yours</em>.
         </h1>
@@ -163,7 +163,7 @@ export function CheckoutFlow() {
                 disabled={!contactValid}
                 onClick={() => setStep(2)}
               >
-                {t.cta.continue} →
+                {t.cta.continue}
               </button>
             </section>
           )}
@@ -236,7 +236,7 @@ export function CheckoutFlow() {
                   disabled={!shippingValid}
                   onClick={() => setStep(3)}
                 >
-                  {t.cta.continue} →
+                  {t.cta.continue}
                 </button>
               </div>
             </section>
@@ -308,7 +308,7 @@ export function CheckoutFlow() {
         </div>
 
         <aside className="ordi-checkout__summary">
-          <MonoTag>↘ {lang === 'en' ? 'Your order' : 'คำสั่งซื้อของคุณ'}</MonoTag>
+          <MonoTag>{lang === 'en' ? 'Your order' : 'คำสั่งซื้อของคุณ'}</MonoTag>
           {cart.length === 0 && (
             <p style={{ opacity: 0.6 }}>
               {t.empty_cart} <Link href="/shop">{t.cta.shop_all}</Link>

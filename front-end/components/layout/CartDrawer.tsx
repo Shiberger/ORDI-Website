@@ -37,14 +37,13 @@ export function CartDrawer() {
       <aside className={cn('ordi-drawer', drawerOpen && 'is-open')}>
         <header className="ordi-drawer__head">
           <div className="ordi-drawer__title">
-            <span className="ordi-mono-tag">⌁</span>
             <span>{t.cart_title}</span>
             <span className="ordi-drawer__count">
               ({cart.reduce((n, it) => n + it.qty, 0)})
             </span>
           </div>
           <button className="ordi-drawer__close" onClick={() => setDrawerOpen(false)}>
-            Close ✕
+            Close
           </button>
         </header>
         <div className="ordi-drawer__body">
@@ -52,7 +51,7 @@ export function CartDrawer() {
             <div className="ordi-drawer__empty">
               <div className="ordi-display-sm">{t.empty_cart}</div>
               <button className="ordi-btn ordi-btn--ghost" onClick={goShop}>
-                {t.cta.shop_all} →
+                {t.cta.shop_all}
               </button>
             </div>
           ) : (
@@ -113,7 +112,7 @@ export function CartDrawer() {
               className="ordi-btn ordi-btn--primary ordi-btn--full"
               onClick={goCheckout}
             >
-              {t.cta.checkout} →
+              {t.cta.checkout}
             </button>
           </footer>
         )}

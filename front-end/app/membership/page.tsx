@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { useApp } from '@/lib/context/AppContext'
-import { MonoTag } from '@/components/ui/MonoTag'
 import { SectionHead } from '@/components/ui/SectionHead'
 import { cn } from '@/lib/utils'
 
@@ -18,7 +17,6 @@ function FaqItem({ q, a, idx }: FaqItemProps) {
       onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
     >
       <summary>
-        <MonoTag>Q.0{idx + 1}</MonoTag>
         <span>{q}</span>
         <span className="ordi-faq__plus">{open ? '−' : '+'}</span>
       </summary>
@@ -111,15 +109,8 @@ export default function MembershipPage() {
   return (
     <main className="ordi-member">
       <header className="ordi-member__hero">
-        <MonoTag>↘ MEMBERSHIP · ORDI / OUS</MonoTag>
         <h1 className="ordi-display-xl">
-          <span>
-            Three <em>tiers</em>.
-          </span>
-          <span>No points. No discounts.</span>
-          <span>
-            Just <em>better fragrance</em>.
-          </span>
+          No points. No discounts. Just <em>better fragrance.</em>
         </h1>
         <p className="ordi-member__lede">
           {lang === 'en'
@@ -135,13 +126,7 @@ export default function MembershipPage() {
             key={i}
           >
             <header>
-              <MonoTag>
-                0{i + 1}
-                {tier.featured && ' · CURRENT'}
-              </MonoTag>
-              <h2 className="ordi-display-md">
-                <em>{tier.name}</em>
-              </h2>
+              <h2 className="ordi-display-md">{tier.name}</h2>
               <span className="ordi-tier-card__sub">{tier.sub}</span>
             </header>
             <p>{tier.desc}</p>
@@ -167,8 +152,7 @@ export default function MembershipPage() {
                   : 'ระดับของคุณ'
                 : lang === 'en'
                   ? 'How to reach'
-                  : 'วิธีเลื่อนระดับ'}{' '}
-              →
+                  : 'วิธีเลื่อนระดับ'}
             </Link>
           </article>
         ))}
@@ -176,12 +160,10 @@ export default function MembershipPage() {
 
       <section className="ordi-member__faq">
         <SectionHead
-          kicker="↘ COMMON QUESTIONS"
           title={
-            <span>
-              <em>Honestly</em>,<br />
-              what's the catch?
-            </span>
+            <>
+              Honestly, <em>what&rsquo;s the catch?</em>
+            </>
           }
         />
         <div className="ordi-faq">

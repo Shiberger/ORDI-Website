@@ -80,7 +80,7 @@ export default async function CheckoutSuccessPage({
         </div>
 
         <Link href="/" className="ordi-btn ordi-btn--ghost">
-          ← Back to ORDI
+          Back to ORDI
         </Link>
       </div>
     </main>

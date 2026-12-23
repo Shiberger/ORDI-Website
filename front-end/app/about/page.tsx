@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useApp } from '@/lib/context/AppContext'
-import { MonoTag } from '@/components/ui/MonoTag'
 import { SectionHead } from '@/components/ui/SectionHead'
 import { BottleSlot } from '@/components/ui/BottleSlot'
 import ArkaPortrait from '@/assets/co-founder/Arka.webp'
@@ -18,7 +17,6 @@ export default function AboutPage() {
 
   const values = [
     {
-      n: '01',
       t: lang === 'en' ? 'Small batches, on purpose' : 'ผลิตเป็นล็อตเล็ก โดยตั้งใจ',
       b:
         lang === 'en'
@@ -26,7 +24,6 @@ export default function AboutPage() {
           : 'เราทำครั้งละน้อยเพื่อที่จะได้ควบคุมคุณภาพอย่างใกล้ชิด ทุก ๆ ขวดล้วนผ่านการตรวจอย่างพิธีพิถันโดยคนที่บรรจุขวดนั้น ๆ ถ้าผลิตภัณฑ์ไม่ดีพอ มันจะไม่ออกจากสตูดิโอ',
     },
     {
-      n: '02',
       t: lang === 'en' ? 'High concentration' : 'ความเข้มข้นสูง',
       b:
         lang === 'en'
@@ -34,7 +31,6 @@ export default function AboutPage() {
           : 'ทุกกลิ่นของ ORDI มีความเข้มข้น 20% เอกซ์เทรต์ — โอเดอปาร์ฟัมอย่างถูกต้อง พัฒนาบนผิวสิบถึงสิบสองชั่วโมง ตามที่น้ำหอมควรจะเป็น',
     },
     {
-      n: '03',
       t: lang === 'en' ? 'Quiet, on purpose' : 'แพชชั่นจากความมุ่งมั่น',
       b:
         lang === 'en'
@@ -136,15 +132,14 @@ export default function AboutPage() {
   return (
     <main className="ordi-about">
       <section className="ordi-about__hero">
-        <MonoTag>ABOUT · EST. 2024</MonoTag>
         <h1 className="ordi-display-xl">
-          <span>
-            We started <em>ORDI</em>
-          </span>
-          <span>because most perfume</span>
-          <span>
-            <em>tries too hard.</em>
-          </span>
+          {lang === 'en' ? (
+            <>
+              We started ORDI because most perfume <em>tries too hard.</em>
+            </>
+          ) : (
+            'เราเริ่มทำ ORDI เพราะน้ำหอมส่วนใหญ่พยายามมากเกินไป'
+          )}
         </h1>
       </section>
 
@@ -159,7 +154,6 @@ export default function AboutPage() {
           />
         </div>
         <div className="ordi-about__intro-copy">
-          <MonoTag>↘ THE STUDIO</MonoTag>
           <p className="ordi-about__lede">
             {lang === 'en'
               ? 'ORDI is a small Bangkok perfume house, run out of a one-room studio on Sukhumvit, by team who used to do other things. We compose, macerate, age, bottle, label, and pack every order ourselves.'
@@ -176,10 +170,7 @@ export default function AboutPage() {
       <section className="ordi-about__values">
         {values.map((v, i) => (
           <article key={i}>
-            <MonoTag>N°{v.n}</MonoTag>
-            <h3 className="ordi-display-sm">
-              <em>{v.t}</em>
-            </h3>
+            <h3 className="ordi-display-sm">{v.t}</h3>
             <p>{v.b}</p>
           </article>
         ))}
@@ -187,19 +178,20 @@ export default function AboutPage() {
 
       <section className="ordi-about__process">
         <SectionHead
-          kicker="↘ HOW WE WORK"
           title={
-            <span>
-              From the bench
-              <br />
-              to <em>your wrist</em>.
-            </span>
+            lang === 'en' ? (
+              <>
+                From the bench to <em>your wrist</em>
+              </>
+            ) : (
+              'จากโต๊ะปรุง สู่ข้อมือคุณ'
+            )
           }
         />
         <ol className="ordi-process">
           {process.map((s, i) => (
             <li key={i}>
-              <MonoTag>0{i + 1}</MonoTag>
+              <span className="ordi-process__step">{i + 1}</span>
               <div className="ordi-process__name">{lang === 'en' ? s.en : s.th}</div>
               <div className="ordi-process__desc">{lang === 'en' ? s.d_en : s.d_th}</div>
             </li>
@@ -209,18 +201,20 @@ export default function AboutPage() {
 
       <div className="ordi-about__journal-cta">
         <Link href="/journal" className="ordi-btn ordi-btn--ghost">
-          Read the journal →
+          {lang === 'en' ? 'Read the journal' : 'อ่านบันทึกของเรา'}
         </Link>
       </div>
 
       <section className="ordi-about__team">
         <SectionHead
-          kicker="↘ THE TEAM"
           title={
-            <span>
-              Five people, <br />
-              <em>one studio</em>.
-            </span>
+            lang === 'en' ? (
+              <>
+                Five people, <em>one studio</em>
+              </>
+            ) : (
+              'ห้าคน หนึ่งสตูดิโอ'
+            )
           }
         />
 
@@ -239,13 +233,10 @@ export default function AboutPage() {
               />
             </div>
             <div className="ordi-about__founders-copy">
-              <MonoTag>
-                ↘ N°0{i + 1} · {lang === 'en' ? c.role_en : c.role_th}
-              </MonoTag>
-              <h2 className="ordi-display-md">
-                <em>&lsquo;{c.nickname}&rsquo;</em>
-              </h2>
-              <p className="ordi-about__founders-name">{c.name}</p>
+              <h3 className="ordi-display-md">{c.nickname}</h3>
+              <p className="ordi-about__founders-name">
+                {c.name}, {lang === 'en' ? c.role_en : c.role_th}
+              </p>
               <p>{lang === 'en' ? c.bio_en : c.bio_th}</p>
             </div>
           </article>
@@ -254,11 +245,14 @@ export default function AboutPage() {
 
       <section className="ordi-about__thanks">
         <SectionHead
-          kicker="↘ SPECIAL THANKS"
           title={
-            <span>
-              With <em>gratitude</em>.
-            </span>
+            lang === 'en' ? (
+              <>
+                With <em>gratitude</em>
+              </>
+            ) : (
+              'ด้วยความขอบคุณ'
+            )
           }
         />
         <article className="ordi-about__founders ordi-about__founders--left">
@@ -272,13 +266,10 @@ export default function AboutPage() {
             />
           </div>
           <div className="ordi-about__founders-copy">
-            <MonoTag>
-              ↘ {lang === 'en' ? 'PERFUME CONSULTANT' : 'ที่ปรึกษาด้านน้ำหอม'}
-            </MonoTag>
-            <h2 className="ordi-display-md">
-              <em>&lsquo;DA&rsquo;</em>
-            </h2>
-            <p className="ordi-about__founders-name">Sakda Promsorn</p>
+            <h3 className="ordi-display-md">DA</h3>
+            <p className="ordi-about__founders-name">
+              Sakda Promsorn, {lang === 'en' ? 'Perfume Consultant' : 'ที่ปรึกษาด้านน้ำหอม'}
+            </p>
             <p>
               {lang === 'en'
                 ? 'One of the finest perfume consultants we know, working out of La Palatte and Vive Perfume. DA has guided ORDI from the first blotter to the last bottle — with a good nose, an honest ear, and a generosity we owe a great deal to.'

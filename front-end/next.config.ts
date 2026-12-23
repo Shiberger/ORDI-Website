@@ -9,6 +9,7 @@ const config: NextConfig = {
   // @ordi/shared ships raw TypeScript — Next compiles it as part of the app.
   transpilePackages: ['@ordi/shared'],
   images: {
+    qualities: [75, 85, 88, 90],
     remotePatterns: [
       { protocol: 'https', hostname: 'res.cloudinary.com' },
       // Product art uploaded through the admin dashboard (Supabase Storage).
