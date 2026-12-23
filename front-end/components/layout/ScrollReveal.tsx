@@ -28,7 +28,7 @@ type Props = { children: ReactNode }
 export function ScrollReveal({ children }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
-  const { lang } = useApp()
+  const { lang, pendingLang } = useApp()
 
   // Re-runs on every route change: the layout persists across navigation, so a
   // freshly mounted page needs its own batch — otherwise its [data-reveal]
@@ -80,5 +80,9 @@ export function ScrollReveal({ children }: Props) {
     ScrollTrigger.refresh()
   }, [lang])
 
-  return <div ref={ref}>{children}</div>
+  return (
+    <div ref={ref} className="ordi-page" aria-busy={pendingLang !== null}>
+      {children}
+    </div>
+  )
 }

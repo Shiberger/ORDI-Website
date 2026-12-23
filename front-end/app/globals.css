@@ -157,6 +157,28 @@ main {
   .motion-ready [data-reveal]:not([data-revealed]) { opacity: 1; }
 }
 
+/* Changing language refetches the page: the copy fades out, a line runs along
+   the top while data loads, and the new language fades in. The 240ms here is
+   LANG_FADE_MS in AppContext. */
+.ordi-page, .ordi-nav__links { transition: opacity 0.24s var(--ease); }
+[data-lang-switching] :is(.ordi-page, .ordi-nav__links, .ordi-nav__buy) { opacity: 0; }
+[data-lang-switching] body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: left;
+  animation: ordi-lang-load 1.6s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+@keyframes ordi-lang-load { from { transform: scaleX(0); } to { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) {
+  .ordi-page, .ordi-nav__links, .ordi-nav__buy { transition: none; }
+  [data-lang-switching] :is(.ordi-page, .ordi-nav__links, .ordi-nav__buy) { opacity: 1; }
+  [data-lang-switching] body::before { animation: none; }
+}
+
 /* ============================================================
    NAV
    ============================================================ */
@@ -184,7 +206,7 @@ main {
 .ordi-nav__link, .ordi-nav__buy { font-size: 15px; font-weight: 500; padding: 10px 0; }
 .ordi-nav__link, .ordi-nav__buy {
   background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 0 1px no-repeat;
-  transition: background-size 0.35s var(--ease);
+  transition: background-size 0.35s var(--ease), opacity 0.24s var(--ease);
 }
 .ordi-nav__link:hover, .ordi-nav__buy:hover, .ordi-nav__link[aria-current] { background-size: 100% 1px; }
 .ordi-nav__brand { display: block; padding: 8px; }
