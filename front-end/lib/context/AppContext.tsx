@@ -95,7 +95,11 @@ export function AppProvider({ children, products, journal }: AppProviderProps) {
   }, [wishlist, hydrated])
 
   useEffect(() => {
-    if (hydrated) writeStorage(LANG_KEY, lang)
+    if (!hydrated) return
+    writeStorage(LANG_KEY, lang)
+    // Screen readers pick a voice from this, and the stylesheet drops letter
+    // spacing for Thai.
+    document.documentElement.lang = lang
   }, [lang, hydrated])
 
   const addToCart = useCallback((id: string, size: number) => {
@@ -129,18 +133,7 @@ export function AppProvider({ children, products, journal }: AppProviderProps) {
     setWishlist((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
   }, [])
 
-  const setLang = useCallback(
-    (next: Lang) => {
-      if (next === lang) return
-      writeStorage(LANG_KEY, next)
-      if (typeof window !== 'undefined') {
-        window.location.assign('/')
-        return
-      }
-      setLangState(next)
-    },
-    [lang]
-  )
+  const setLang = useCallback((next: Lang) => setLangState(next), [])
 
   const cartCount = useMemo(() => cart.reduce((n, it) => n + it.qty, 0), [cart])
 

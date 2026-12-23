@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getProductById, getProductSlugs } from '@/lib/data/catalog'
+import { getFragranceArt } from '@/lib/data/gallery'
 import { ProductDetail } from '@/components/product/ProductDetail'
 
 type Params = { slug: string }
@@ -24,12 +25,14 @@ export async function generateMetadata({
   const { slug } = await params
   const product = await getProductById(slug)
   if (!product) return {}
+  const share = product.image_url ?? getFragranceArt(product.id)?.object[50].src
   return {
-    title: `${product.name} ${product.number}`,
+    title: `${product.name} Eau de Parfum`,
     description: product.tagline.en,
     openGraph: {
-      title: `${product.name} ${product.number} — ORDI`,
+      title: `${product.name} | ORDI`,
       description: product.tagline.en,
+      ...(share && { images: [share] }),
     },
   }
 }

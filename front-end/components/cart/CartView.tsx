@@ -11,7 +11,7 @@ export function CartView() {
   return (
     <main className="ordi-cartpage">
       <header className="ordi-cartpage__head">
-        <MonoTag>↘ CART</MonoTag>
+        <MonoTag>CART</MonoTag>
         <h1 className="ordi-display-lg">
           Your <em>order</em>.
         </h1>
@@ -20,7 +20,7 @@ export function CartView() {
         <div className="ordi-cartpage__empty">
           <p>{t.empty_cart}</p>
           <Link href="/shop" className="ordi-btn ordi-btn--primary">
-            {t.cta.shop_all} →
+            {t.cta.shop_all}
           </Link>
         </div>
       ) : (
@@ -62,7 +62,7 @@ export function CartView() {
             })}
           </div>
           <aside className="ordi-cartpage__summary">
-            <MonoTag>↘ SUMMARY</MonoTag>
+            <MonoTag>SUMMARY</MonoTag>
             <div className="ordi-summary__row">
               <span>{t.subtotal}</span>
               <span>
@@ -83,14 +83,13 @@ export function CartView() {
               href="/checkout"
               className="ordi-btn ordi-btn--primary ordi-btn--full"
             >
-              {t.cta.checkout} →
+              {t.cta.checkout}
             </Link>
             <ul className="ordi-summary__perks">
-              <li>✦ {t.product.included}</li>
-              <li>✦ {t.product.ships}</li>
+              <li>{t.product.included}</li>
+              <li>{t.product.ships}</li>
               <li>
-                ✦{' '}
-                {lang === 'en'
+                                {lang === 'en'
                   ? '30-day return on unopened'
                   : 'คืนได้ภายใน 30 วันสำหรับสินค้าที่ยังไม่เปิด'}
               </li>

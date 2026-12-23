@@ -1,275 +1,298 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
-import { getProductGallery, getProductImage, heroIsDark } from '@/lib/data/product-images'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { getFragranceArt, getProductImage, type BottleSize } from '@/lib/data/gallery'
+import { noteTiers, priceFor } from '@/lib/product'
 import { useApp } from '@/lib/context/AppContext'
-import { CHECKOUT_ENABLED, SHOPEE_STORE_URL } from '@/lib/commerce'
-import { MonoTag } from '@/components/ui/MonoTag'
-import { SectionHead } from '@/components/ui/SectionHead'
+import { CHECKOUT_ENABLED } from '@/lib/commerce'
+import { BuyButton } from '@/components/product/BuyButton'
+import { ProductCard } from '@/components/product/ProductCard'
 import { BottleSlot } from '@/components/ui/BottleSlot'
-import { cn, formatPrice } from '@/lib/utils'
+import { SectionHead } from '@/components/ui/SectionHead'
+import { cn, formatPrice, isDarkHue } from '@/lib/utils'
 import type { Product } from '@/types/product'
 
 type Props = { product: Product }
 
 export function ProductDetail({ product: p }: Props) {
-  const { t, lang, wishlist, toggleWishlist, products, addToCart } = useApp()
-  const [size, setSize] = useState(p.sizes[0].ml)
-  const [hoverNote, setHoverNote] = useState<string | null>(null)
-  const selectedSize = p.sizes.find((s) => s.ml === size) ?? p.sizes[0]
-  const saved = wishlist.includes(p.id)
-  const isSoon = p.status === 'coming-soon'
-  const dark = heroIsDark(p)
+  const { t, lang, wishlist, toggleWishlist, products } = useApp()
+  const en = lang === 'en'
+  const art = getFragranceArt(p.id)
+  // Every photographed fragrance exists in both bottles, so the choice stands
+  // even before the studio has entered prices.
+  const sizes = p.sizes.length ? p.sizes.map((s) => s.ml) : art ? [50, 12] : []
 
-  const others = products.filter((x) => x.id !== p.id).slice(0, 3)
-  const gallery = getProductGallery(p.id)
+  const [size, setSize] = useState(sizes[0] ?? 50)
+  const [showBar, setShowBar] = useState(false)
+  const actions = useRef<HTMLDivElement>(null)
+
+  // Arriving from the 12 ml shelf keeps the 12 ml selected.
+  useEffect(() => {
+    const asked = Number(new URLSearchParams(window.location.search).get('size'))
+    if (sizes.includes(asked)) setSize(asked)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once, on arrival
+  }, [])
+
+  // Phones only: once the button has scrolled away, a bar brings it back.
+  useEffect(() => {
+    const el = actions.current
+    if (!el) return
+    // Everything below the fold counts as in view, so the only way out is over
+    // the top, however fast the page was scrolled.
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowBar(!entry.isIntersecting),
+      { rootMargin: '0px 0px 100000px 0px' }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  const bottle: BottleSize = size === 12 ? 12 : 50
+  const price = priceFor(p, size)
+  const priceLabel = price === null ? t.price_on_shopee : `${formatPrice(price)} ${t.currency}`
+  const saved = wishlist.includes(p.id)
+  const tiers = noteTiers(p.notes)
+  const dark = isDarkHue(p.hue)
+
+  // The next few along the shelf, wrapping round at the end.
+  const at = products.findIndex((x) => x.id === p.id)
+  const others = [...products.slice(at + 1), ...products.slice(0, Math.max(at, 0))].slice(0, 4)
+
+  const tierDescription = {
+    top: en
+      ? 'The first impression, as the spray lands.'
+      : 'ความประทับใจแรก เมื่อสเปรย์ลงสู่ผิว',
+    heart: en ? 'The character. What people notice across the table.' : 'ตัวตนของกลิ่น สิ่งที่คนสังเกตเห็นข้ามโต๊ะ',
+    base: en ? 'What stays on the pillow. The reason they ask.' : 'สิ่งที่ติดบนหมอน เหตุผลที่พวกเขาถาม',
+  }
 
   return (
     <main className="ordi-product">
-      <div className="ordi-product__crumbs">
-        <Link href="/">Home</Link> / <Link href="/shop">Shop</Link> /{' '}
-        <span>{p.name}</span>
-      </div>
-
       <section className="ordi-product__top">
-        <div className="ordi-product__media" style={{ background: p.hue }}>
-          <BottleSlot
-            image={getProductImage(p)}
-            placeholder={`${p.name} — large editorial bottle shot`}
-            alt={`${p.name} ${p.number} — editorial bottle shot`}
-            sizes="(max-width: 768px) 100vw, 50vw"
-            priority
-          />
-          <div className={cn('ordi-product__media-num', dark && 'is-dark')}>
-            {p.number}
+        <div className="ordi-product__gallery">
+          <div className="ordi-product__frame is-lead">
+            <BottleSlot
+              image={getProductImage(p, bottle)}
+              placeholder={p.name}
+              alt={`${p.name}, ${size} ml eau de parfum`}
+              sizes="(max-width: 900px) 100vw, 58vw"
+              quality={85}
+              priority
+            />
           </div>
-          <div className={cn('ordi-product__media-corner', dark && 'is-dark')}>
-            <MonoTag>50 ML · EAU DE PARFUM</MonoTag>
-            <MonoTag>{t.origin.toUpperCase()}</MonoTag>
-          </div>
+          {art && (
+            <>
+              <div className="ordi-product__frame">
+                <BottleSlot
+                  image={art.painting}
+                  placeholder={p.name}
+                  alt={art.paintingAlt[lang]}
+                  sizes="(max-width: 900px) 100vw, 29vw"
+                />
+              </div>
+              <div className="ordi-product__frame">
+                <BottleSlot
+                  image={art.object[bottle]}
+                  placeholder={p.name}
+                  alt={
+                    en
+                      ? `${p.name}, ${size} ml bottle and carton from above`
+                      : `${p.name} ขวดและกล่องขนาด ${size} มล. จากมุมบน`
+                  }
+                  sizes="(max-width: 900px) 100vw, 40vw"
+                />
+              </div>
+            </>
+          )}
         </div>
 
         <div className="ordi-product__panel">
-          <div className="ordi-product__head">
-            <MonoTag>
-              {p.number} · {p.family[lang]}
-            </MonoTag>
-            {isSoon && (
-              <MonoTag className="is-soon">{t.coming_soon.toUpperCase()}</MonoTag>
-            )}
+          <div>
+            <h1 className="ordi-product__name">
+              {p.name}
+              {art?.nativeName && (
+                <span lang={art.nativeName.lang} className="ordi-native">
+                  {art.nativeName.text}
+                </span>
+              )}
+            </h1>
+            <p className="ordi-product__family">{p.family[lang]}</p>
           </div>
-          <h1 className="ordi-product__name">{p.name}</h1>
-          <p className="ordi-product__tagline">
-            <em>{p.tagline[lang]}</em>
-          </p>
+          <p className="ordi-product__tagline">{p.tagline[lang]}</p>
+          <p className="ordi-product__story">{p.story[lang]}</p>
 
-          <div className="ordi-product__story">
-            <MonoTag>↘ {t.product.story}</MonoTag>
-            <p>{p.story[lang]}</p>
-          </div>
+          {sizes.length > 0 && (
+            <fieldset className="ordi-product__sizes">
+              <legend>{t.product.select_size}</legend>
+              {sizes.map((ml) => {
+                const own = priceFor(p, ml)
+                return (
+                  <label key={ml} className="ordi-sizebtn">
+                    <input
+                      type="radio"
+                      name="size"
+                      value={ml}
+                      checked={size === ml}
+                      onChange={() => setSize(ml)}
+                    />
+                    <span className="ordi-sizebtn__ml">{ml} ml</span>
+                    {own !== null && (
+                      <span className="ordi-sizebtn__price">
+                        {formatPrice(own)} {t.currency}
+                      </span>
+                    )}
+                  </label>
+                )
+              })}
+            </fieldset>
+          )}
 
-          <div className="ordi-product__sizes">
-            <MonoTag>{t.product.select_size}</MonoTag>
-            <div className="ordi-product__sizebtns">
-              {p.sizes.map((s) => (
-                <button
-                  key={s.ml}
-                  className={cn('ordi-sizebtn', size === s.ml && 'is-active')}
-                  onClick={() => setSize(s.ml)}
-                >
-                  <div className="ordi-sizebtn__ml">{s.ml} ml</div>
-                  <div className="ordi-sizebtn__price">
-                    {formatPrice(s.price)} {t.currency}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="ordi-product__actions">
-            {isSoon ? (
-              <button
-                className="ordi-btn ordi-btn--primary ordi-btn--lg"
-                disabled
-              >
-                {t.cta.sold_out} — {formatPrice(selectedSize.price)} {t.currency}
-              </button>
-            ) : CHECKOUT_ENABLED ? (
-              <button
-                className="ordi-btn ordi-btn--primary ordi-btn--lg"
-                onClick={() => addToCart(p.id, selectedSize.ml)}
-              >
-                {t.cta.add_to_cart} — {formatPrice(selectedSize.price)} {t.currency}
-              </button>
-            ) : (
-              <a
-                className="ordi-btn ordi-btn--primary ordi-btn--lg"
-                href={SHOPEE_STORE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t.cta.order_on_shopee} — {formatPrice(selectedSize.price)}{' '}
-                {t.currency} ↗
-              </a>
-            )}
+          <div className="ordi-product__actions" ref={actions}>
+            <BuyButton product={p} ml={size} />
             <button
-              className={cn('ordi-btn ordi-btn--icon', saved && 'is-saved')}
+              type="button"
+              className="ordi-btn ordi-btn--icon"
               onClick={() => toggleWishlist(p.id)}
+              aria-pressed={saved}
+              aria-label={saved ? t.cta.wishlisted : t.cta.wishlist}
               title={saved ? t.cta.wishlisted : t.cta.wishlist}
             >
-              {saved ? '♥' : '♡'}
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path
+                  d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"
+                  fill={saved ? 'currentColor' : 'none'}
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                />
+              </svg>
             </button>
           </div>
 
-          {!CHECKOUT_ENABLED && !isSoon && (
-            <p className="ordi-product__shopnote">{t.shopee_note}</p>
+          {!CHECKOUT_ENABLED && p.status === 'available' && (
+            <p className="ordi-product__shopnote">
+              {price === null && `${t.price_on_shopee}. `}
+              {t.shopee_note}
+            </p>
           )}
 
           <ul className="ordi-product__perks">
+            <li>{t.product.ships}</li>
+            <li>{t.product.included}</li>
             <li>
-              <MonoTag>✓</MonoTag>
-              {t.product.included}
-            </li>
-            <li>
-              <MonoTag>✓</MonoTag>
-              {t.product.ships}
-            </li>
-            <li>
-              <MonoTag>✓</MonoTag>
-              {lang === 'en'
-                ? 'Hand-bottled · numbered batch'
-                : 'บรรจุด้วยมือ · ระบุหมายเลขล็อต'}
+              {en ? 'Hand-bottled in numbered batches' : 'บรรจุด้วยมือ ระบุหมายเลขล็อต'}
             </li>
           </ul>
         </div>
       </section>
 
-      {gallery.length > 0 && (
-        <section className="ordi-product__gallery" aria-label={`${p.name} — gallery`}>
-          {gallery.map((plate, i) => (
-            <div className="ordi-product__plate" key={i} style={{ background: p.hue }}>
-              <BottleSlot
-                image={plate.image}
-                placeholder={plate.alt[lang]}
-                alt={plate.alt[lang]}
-                sizes="(max-width: 767px) 50vw, (max-width: 1100px) 33vw, 25vw"
-                quality={88}
-              />
-            </div>
-          ))}
+      {art && (
+        <section
+          className={cn('ordi-moment ordi-bleed', dark && 'is-dark')}
+          style={{ '--tone': p.hue } as CSSProperties}
+        >
+          <div className="ordi-moment__media">
+            <BottleSlot
+              image={art.moment}
+              placeholder={p.name}
+              alt=""
+              sizes="(max-width: 900px) 100vw, 50vw"
+              quality={85}
+            />
+          </div>
+          <div className="ordi-moment__copy" data-reveal>
+            <h2>{art.momentTitle[lang]}</h2>
+            <p>{art.momentLine[lang]}</p>
+          </div>
         </section>
       )}
 
-      <section className="ordi-pyramid">
-        <header className="ordi-pyramid__head">
-          <MonoTag>↘ {t.product.notes_title.toUpperCase()}</MonoTag>
-          <h2 className="ordi-display-md">
-            <em>How it</em> unfolds.
-          </h2>
-        </header>
-        <div className="ordi-pyramid__grid">
-          {(
-            [
-              {
-                key: 'top',
-                label: t.product.top,
-                notes: p.notes.top,
-                desc:
-                  lang === 'en'
-                    ? 'The first impression — what you smell when the spray lands.'
-                    : 'ความประทับใจแรก — กลิ่นที่คุณได้รับเมื่อสเปรย์ลงสู่ผิว',
-              },
-              {
-                key: 'heart',
-                label: t.product.heart,
-                notes: p.notes.heart,
-                desc:
-                  lang === 'en'
-                    ? 'The character. What people notice across the table.'
-                    : 'ตัวตนของกลิ่น สิ่งที่คนสังเกตเห็นข้ามโต๊ะ',
-              },
-              {
-                key: 'base',
-                label: t.product.base,
-                notes: p.notes.base,
-                desc:
-                  lang === 'en'
-                    ? 'What stays on the pillow. The reason they ask.'
-                    : 'สิ่งที่ติดบนหมอน เหตุผลที่พวกเขาถาม',
-              },
-            ] as const
-          ).map((layer, i) => (
-            <div
-              className={cn(
-                'ordi-pyramid__layer',
-                hoverNote === layer.key && 'is-hover'
-              )}
-              key={layer.key}
-              onMouseEnter={() => setHoverNote(layer.key)}
-              onMouseLeave={() => setHoverNote(null)}
-            >
-              <div className="ordi-pyramid__layerhead">
-                <MonoTag>0{i + 1}</MonoTag>
-                <h3>{layer.label}</h3>
-              </div>
-              <ul className="ordi-pyramid__notes">
-                {layer.notes.map((n, j) => (
-                  <li key={j} className="ordi-pyramid__note">
-                    <span className="ordi-pyramid__notebullet">∙</span>
-                    {n}
-                  </li>
+      {tiers.length > 0 && (
+        <section className={cn('ordi-notes', !art && 'is-plain')}>
+          <div className="ordi-notes__copy" data-reveal>
+            <h2 className="ordi-display-lg">
+              {tiers.length > 1 ? t.product.notes_title : t.product.notes_unranked}
+            </h2>
+            {tiers.length > 1 ? (
+              <dl className="ordi-notes__tiers">
+                {tiers.map((tier) => (
+                  <div key={tier.key}>
+                    <dt>{t.product[tier.key]}</dt>
+                    <dd>
+                      <span className="ordi-notes__names">{tier.notes.join(', ')}</span>
+                      <span className="ordi-notes__desc">{tierDescription[tier.key]}</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <ul className="ordi-notes__list">
+                {tiers[0].notes.map((note) => (
+                  <li key={note}>{note}</li>
                 ))}
               </ul>
-              <p className="ordi-pyramid__desc">{layer.desc}</p>
+            )}
+          </div>
+          {art && (
+            <div className="ordi-notes__media">
+              <BottleSlot
+                image={art.material}
+                placeholder={p.name}
+                alt=""
+                sizes="(max-width: 900px) 100vw, 42vw"
+              />
             </div>
-          ))}
-        </div>
-      </section>
+          )}
+        </section>
+      )}
 
-      <section className="ordi-section ordi-companion">
-        <SectionHead
-          kicker="↘ ALSO IN THE COLLECTION"
-          title={
-            <span>
-              Other
-              <br />
-              <em>versions</em> of you.
-            </span>
-          }
-          right={
-            <Link href="/shop" className="ordi-btn ordi-btn--ghost">
-              See all five →
-            </Link>
-          }
-        />
-        <div className="ordi-companion__grid">
-          {others.map((o) => (
-            <Link className="ordi-pcard" key={o.id} href={`/shop/${o.id}`}>
-              <div className="ordi-pcard__media" style={{ background: o.hue }}>
-                <BottleSlot
-                  image={getProductImage(o)}
-                  placeholder={o.name}
-                  alt={`${o.name} ${o.number}`}
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                />
-                <div className="ordi-pcard__num">{o.number}</div>
-              </div>
-              <div className="ordi-pcard__meta">
-                <div className="ordi-pcard__top">
-                  <h3 className="ordi-pcard__name">{o.name}</h3>
-                  <div className="ordi-pcard__price">
-                    {formatPrice(o.sizes[0].price)} {t.currency}
-                  </div>
-                </div>
-                <p className="ordi-pcard__tagline">
-                  <em>{o.tagline[lang]}</em>
-                </p>
-              </div>
-            </Link>
-          ))}
+      {art && (
+        <figure className="ordi-panorama ordi-bleed">
+          <Image src={art.panorama} alt={art.paintingAlt[lang]} sizes="100vw" placeholder="blur" />
+          <figcaption>
+            {en
+              ? `The ${p.name} painting, as it wraps the 50 ml sleeve.`
+              : `ภาพวาดของ ${p.name} ที่โอบรอบปลอกขวด 50 มล.`}
+          </figcaption>
+        </figure>
+      )}
+
+      {others.length > 0 && (
+        <section className="ordi-section">
+          <SectionHead
+            title={
+              en ? (
+                <>
+                  Other <em>versions of you</em>
+                </>
+              ) : (
+                'คุณในเวอร์ชันอื่น'
+              )
+            }
+            right={
+              <Link href="/shop" className="ordi-textlink">
+                {t.cta.shop_all}
+              </Link>
+            }
+          />
+          <div className="ordi-shelf is-companions">
+            {others.map((o) => (
+              <ProductCard key={o.id} product={o} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className={cn('ordi-buybar', showBar && 'is-visible')} inert={!showBar}>
+        <div>
+          <strong>{p.name}</strong>
+          <span>
+            {size} ml · {priceLabel}
+          </span>
         </div>
-      </section>
+        <BuyButton product={p} ml={size} />
+      </div>
     </main>
   )
 }

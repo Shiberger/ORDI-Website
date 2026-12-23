@@ -1,245 +1,158 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
-import { useRef } from 'react'
-import gsap from 'gsap'
-import { SplitText } from 'gsap/SplitText'
-import { useGSAP } from '@gsap/react'
 import { useApp } from '@/lib/context/AppContext'
-import { getProductImage } from '@/lib/data/product-images'
+import { getFragranceArt, type BottleSize } from '@/lib/data/gallery'
+import { getJournalImage } from '@/lib/data/journal-images'
+import { HomeHero } from '@/components/home/HomeHero'
 import { FeaturedPerfume } from '@/components/product/FeaturedPerfume'
-import { MonoTag } from '@/components/ui/MonoTag'
+import { GalleryWall } from '@/components/product/GalleryWall'
+import { ProductCard } from '@/components/product/ProductCard'
 import { SectionHead } from '@/components/ui/SectionHead'
-import { Marquee } from '@/components/ui/Marquee'
-import { BottleSlot } from '@/components/ui/BottleSlot'
-import { formatPrice, isDarkHue } from '@/lib/utils'
+import { JournalCard } from '@/components/journal/JournalCard'
 
-gsap.registerPlugin(SplitText)
+const SIZE_LEAD = 'cloud-fon'
 
 export default function HomePage() {
   const { t, lang, products, journal } = useApp()
-  const featured = products.slice(0, 4)
+  const en = lang === 'en'
   // The dashboard flag wins; fall back to the first fragrance so the spotlight
   // is never empty on a catalogue where nobody has picked one yet.
   const spotlight = products.find((p) => p.featured) ?? products[0]
-  const mainRef = useRef<HTMLElement>(null)
+  const sizeArt = getFragranceArt(SIZE_LEAD)
 
-  useGSAP(
-    () => {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (reduced) {
-        gsap.set(
-          '.ordi-hero__line, .ordi-hero__meta, .ordi-hero__bottom, .ordi-hero__foot',
-          { opacity: 1, y: 0 },
-        )
-        return
-      }
-
-      const lines = gsap.utils.toArray<HTMLElement>('.ordi-hero__line')
-      const splits = lines.map((line) => SplitText.create(line, { type: 'chars,words' }))
-
-      const tl = gsap.timeline()
-      tl.to('.ordi-hero__meta', { opacity: 1, duration: 0.4 }, 0)
-
-      splits.forEach((split, i) => {
-        gsap.set(lines[i], { opacity: 1 })
-        tl.from(
-          split.chars,
-          { opacity: 0, y: 14, duration: 0.55, stagger: 0.012 },
-          0.1 + i * 0.18,
-        )
-      })
-
-      tl.to('.ordi-hero__bottom', { opacity: 1, duration: 0.5 }, 0.75)
-      tl.to('.ordi-hero__foot', { opacity: 1, duration: 0.5 }, 0.9)
-
-      return () => {
-        splits.forEach((s) => s.revert())
-      }
-    },
-    { scope: mainRef },
-  )
+  const bottles: { ml: BottleSize; line: string }[] = [
+    { ml: 50, line: en ? 'The full bottle, in its painted sleeve.' : 'ขวดเต็ม ในปลอกภาพวาด' },
+    { ml: 12, line: en ? 'The one that travels with you.' : 'ขวดที่พกไปกับคุณได้ทุกที่' },
+  ]
 
   return (
-    <main className="ordi-home" ref={mainRef}>
-      {/* HERO */}
-      <section className="ordi-hero">
-        <div className="ordi-hero__poster">
-          <div className="ordi-hero__meta">
-            <MonoTag>EST. BANGKOK / 2025</MonoTag>
-            <MonoTag>
-              VOL. 05 ·{' '}
-              {new Date()
-                .toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
-                .toUpperCase()}
-            </MonoTag>
-          </div>
+    <main className="ordi-home">
+      <HomeHero />
 
-          <h1 className="ordi-hero__title">
-            <span className="ordi-hero__line ordi-hero__line--1">Out of</span>
-            <span className="ordi-hero__line ordi-hero__line--2">
-              <em>Ordinary</em>
-            </span>
-            <span className="ordi-hero__line ordi-hero__line--3">Only Ous.</span>
-          </h1>
-
-          <div className="ordi-hero__bottom">
-            <p className="ordi-hero__lede">
-              {lang === 'en'
-                ? "Fragrances. One small studio in Bangkok. Perfume for people who don't want to smell like everyone else and aren't quite sure what they do want to smell like."
-                : 'สตูดิโอเล็กๆ ในกรุงเทพ น้ำหอมสำหรับคนที่ไม่อยากมีกลิ่นเหมือนใคร และยังไม่แน่ใจว่าตัวเองอยากมีกลิ่นแบบไหน'}
-            </p>
-            <div className="ordi-hero__cta">
-              <Link href="/shop" className="ordi-btn ordi-btn--primary">
-                {t.cta.shop_all} →
-              </Link>
-              <Link href="/about" className="ordi-btn ordi-btn--ghost">
-                The studio
-              </Link>
-            </div>
-          </div>
-
-          <div className="ordi-hero__foot">
-            <MonoTag>↓ scroll · the collection</MonoTag>
-            <MonoTag>{t.origin.toUpperCase()}</MonoTag>
-          </div>
-        </div>
+      <section className="ordi-statement" data-reveal>
+        <p className="ordi-statement__line">
+          {en
+            ? "Perfume for people who don't want to smell like everyone else, and aren't quite sure what they do want to smell like."
+            : 'น้ำหอมสำหรับคนที่ไม่อยากมีกลิ่นเหมือนใคร และยังไม่แน่ใจว่าตัวเองอยากมีกลิ่นแบบไหน'}
+        </p>
+        <Link href="/about" className="ordi-textlink">
+          {en ? 'Meet the Bangkok studio' : 'รู้จักสตูดิโอของเราในกรุงเทพ'}
+        </Link>
       </section>
 
-      <Marquee
-        items={[
-          'FRAGRANCES',
-          'MADE BY HAND IN BANGKOK',
-          'NICHE PERFUMERY',
-          'EAU DE PARFUM',
-          'CRUELTY-FREE',
-          'OUT OF ORDINARY ONLY OUS',
-        ]}
-        speed={45}
-      />
-
-      {/* FEATURED PERFUME */}
       {spotlight && <FeaturedPerfume product={spotlight} />}
 
-      {/* COLLECTION GRID */}
-      <section className="ordi-section ordi-collection" data-reveal>
+      <section className="ordi-section">
         <SectionHead
-          kicker="↘ THE COLLECTION · N°01—N°05"
           title={
-            <span>
-              Fragrances,
-              <br />
-              one for each <em>version</em>
-              <br />
-              of you.
-            </span>
+            en ? (
+              <>
+                One for each <em>version of you</em>
+              </>
+            ) : (
+              'หนึ่งกลิ่น สำหรับแต่ละเวอร์ชันของคุณ'
+            )
           }
           right={
-            <div className="ordi-secthead__right-inner">
-              <p>
-                {lang === 'en'
-                  ? 'Each scent is composed and macerated in our Sukhumvit studio. Aged sixty days. Bottled in fifty milliliters or twelve.'
-                  : 'ทุกกลิ่นถูกวางองค์ประกอบและการบ่มในสตูดิโอย่านสุขุมวิทของเรา บ่มหกสิบวัน บรรจุในขนาดห้าสิบหรือสิบสองมิลลิลิตร'}
-              </p>
-              <Link href="/shop" className="ordi-btn ordi-btn--ghost">
-                {t.cta.shop_all} →
-              </Link>
-            </div>
+            <Link href="/shop" className="ordi-textlink">
+              {t.cta.shop_all}
+            </Link>
           }
         />
-        <div className="ordi-collection__grid">
-          {featured.map((p) => (
-            <Link className="ordi-pcard" key={p.id} href={`/shop/${p.id}`}>
-              <div className="ordi-pcard__media" style={{ background: p.hue }}>
-                <BottleSlot
-                  image={getProductImage(p)}
-                  placeholder={`${p.name} — bottle on ${isDarkHue(p.hue) ? 'dark' : 'neutral'} backdrop`}
-                  alt={`${p.name} ${p.number} — eau de parfum`}
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+        <div className="ordi-shelf">
+          {products.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </section>
+
+      <GalleryWall products={products} />
+
+      {sizeArt && (
+        <section className="ordi-section">
+          <SectionHead
+            title={
+              en ? (
+                <>
+                  Two sizes, <em>one signature</em>
+                </>
+              ) : (
+                'สองขนาด กลิ่นเดียวกัน'
+              )
+            }
+          />
+          <div className="ordi-sizes">
+            {bottles.map((b) => (
+              <Link key={b.ml} href={`/shop?size=${b.ml}`} className="ordi-sizes__item">
+                <Image
+                  src={sizeArt.object[b.ml]}
+                  alt={en ? `CLOUD FON, ${b.ml} ml, seen from above` : `CLOUD FON ขนาด ${b.ml} มล.`}
+                  sizes="(max-width: 767px) 100vw, 50vw"
+                  placeholder="blur"
                 />
-                <div className="ordi-pcard__num">{p.number}</div>
-              </div>
-              <div className="ordi-pcard__meta">
-                <div className="ordi-pcard__top">
-                  <h3 className="ordi-pcard__name">{p.name}</h3>
-                  <div className="ordi-pcard__price">
-                    {formatPrice(p.sizes[0].price)} {t.currency}
-                  </div>
-                </div>
-                <p className="ordi-pcard__tagline">
-                  <em>{p.tagline[lang]}</em>
-                </p>
-                <div className="ordi-pcard__notes">
-                  {[...p.notes.top, ...p.notes.heart].slice(0, 3).map((n, j) => (
-                    <span key={j}>{n}</span>
-                  ))}
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+                <span className="ordi-sizes__ml">{b.ml} ml</span>
+                <span className="ordi-sizes__line">{b.line}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
-      {/* PRESS QUOTES */}
       <section className="ordi-press" data-reveal>
-        <MonoTag>NOTES ABOUT US</MonoTag>
-        <div className="ordi-press__grid">
-          <blockquote>
-            <p>
-              {lang === 'en'
-                ? "“The 'Frédéric Malle' of the Thai fragrance scene. True artistic creations at an incredibly accessible price.”"
-                : '“ขอแต่งตั้งให้เป็น "Frédéric Malle แห่งวงการน้ำหอมไทย" นี่คือน้ำหอมที่เป็นชิ้นงานศิลปะ (Art piece) ในราคาหลักร้อย”'}
-            </p>
-            <cite>— Mike Scents</cite>
-          </blockquote>
-          <blockquote>
-            <p>
-              {lang === 'en'
-                ? "“Wowed by every single scent. ORDI's creations are so sophisticated and intriguing a must-try.”"
-                : '“ว้าวตั้งแต่กลิ่นแรกจนกลิ่นสุดท้าย ORDI ทำน้ำหอมออกมาได้มีชั้นเชิงและน่าค้นหามากครับ”'}
-            </p>
-            <cite>— Scented Story</cite>
-          </blockquote>
-          <blockquote>
-            <p>
-              {lang === 'en'
-                ? '“A quality Thai brand for everyday use. Its unique scents are polite, elegant, yet deeply captivating.”'
-                : '“แบรนด์ไทยคุณภาพ ใช้ทุกวันตัวกลิ่นหลายกลิ่นมีเอกลักษณ์แถมยังสุภาพแต่มีเสน่ห์มาก ๆ”'}
-            </p>
-            <cite>— Kannapas Phumiphatsiriyakorn</cite>
-          </blockquote>
-        </div>
+        <h2 className="ordi-visually-hidden">{en ? 'What people say' : 'เสียงจากผู้ใช้'}</h2>
+        <blockquote>
+          <p>
+            {en
+              ? "The 'Frédéric Malle' of the Thai fragrance scene. True artistic creations at an incredibly accessible price."
+              : 'ขอแต่งตั้งให้เป็น "Frédéric Malle แห่งวงการน้ำหอมไทย" นี่คือน้ำหอมที่เป็นชิ้นงานศิลปะ (Art piece) ในราคาหลักร้อย'}
+          </p>
+          <cite>Mike Scents</cite>
+        </blockquote>
+        <blockquote>
+          <p>
+            {en
+              ? "Wowed by every single scent. ORDI's creations are so sophisticated and intriguing a must-try."
+              : 'ว้าวตั้งแต่กลิ่นแรกจนกลิ่นสุดท้าย ORDI ทำน้ำหอมออกมาได้มีชั้นเชิงและน่าค้นหามากครับ'}
+          </p>
+          <cite>Scented Story</cite>
+        </blockquote>
+        <blockquote>
+          <p>
+            {en
+              ? 'A quality Thai brand for everyday use. Its unique scents are polite, elegant, yet deeply captivating.'
+              : 'แบรนด์ไทยคุณภาพ ใช้ทุกวันตัวกลิ่นหลายกลิ่นมีเอกลักษณ์แถมยังสุภาพแต่มีเสน่ห์มาก ๆ'}
+          </p>
+          <cite>Kannapas Phumiphatsiriyakorn</cite>
+        </blockquote>
       </section>
 
-      {/* JOURNAL TEASE */}
-      <section className="ordi-section" data-reveal>
-        <SectionHead
-          kicker="↘ JOURNAL"
-          title={
-            <span>
-              Slowly, <em>about smelling</em>.
-            </span>
-          }
-          right={
-            <Link href="/journal" className="ordi-btn ordi-btn--ghost">
-              Read all entries →
-            </Link>
-          }
-        />
-        <div className="ordi-journal__grid ordi-journal__grid--home">
-          {journal.slice(0, 3).map((j) => (
-            <Link className="ordi-jcard" key={j.id} href={`/journal/${j.slug}`}>
-              <div className="ordi-jcard__meta">
-                <MonoTag>{j.number}</MonoTag>
-                <span>{j.date}</span>
-              </div>
-              <h3 className="ordi-jcard__title">{j.title[lang]}</h3>
-              <p>{j.excerpt[lang]}</p>
-              <MonoTag>↗ READ · {j.readtime}</MonoTag>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {journal.length > 0 && (
+        <section className="ordi-section">
+          <SectionHead
+            title={
+              en ? (
+                <>
+                  Slowly, <em>about smelling</em>
+                </>
+              ) : (
+                'ช้า ๆ เกี่ยวกับการได้กลิ่น'
+              )
+            }
+            right={
+              <Link href="/journal" className="ordi-textlink">
+                {en ? 'Read the journal' : 'อ่านบันทึกทั้งหมด'}
+              </Link>
+            }
+          />
+          <div className="ordi-jgrid" data-reveal>
+            {journal.slice(0, 3).map((j) => (
+              <JournalCard key={j.id} entry={j} image={getJournalImage(j.slug)} />
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   )
 }

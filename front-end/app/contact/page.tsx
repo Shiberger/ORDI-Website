@@ -1,11 +1,10 @@
 'use client'
 
 import { useApp } from '@/lib/context/AppContext'
-import { MonoTag } from '@/components/ui/MonoTag'
-import { SectionHead } from '@/components/ui/SectionHead'
+import { SHOPEE_STORE_URL } from '@/lib/commerce'
+import { INSTAGRAM_URL, TIKTOK_URL } from '@/lib/social'
 
 type Channel = {
-  n: string
   name: string
   handle: string
   href: string
@@ -18,31 +17,27 @@ export default function ContactPage() {
 
   const channels: Channel[] = [
     {
-      n: '01',
       name: 'Instagram',
       handle: '@ordi.bkk',
-      href: 'https://www.instagram.com/ordi.bkk/',
+      href: INSTAGRAM_URL,
       desc: t.contact.channel_ig_desc,
       external: true,
     },
     {
-      n: '02',
       name: 'TikTok',
       handle: '@ordi.bkk',
-      href: 'https://www.tiktok.com/@ordi.bkk',
+      href: TIKTOK_URL,
       desc: t.contact.channel_tiktok_desc,
       external: true,
     },
     {
-      n: '03',
       name: 'Shopee',
       handle: 'ordi.bkk',
-      href: 'https://shopee.co.th/ordi.bkk?categoryId=100630&entryPoint=ShopByPDP&itemId=52406738196',
+      href: SHOPEE_STORE_URL,
       desc: t.contact.channel_shopee_desc,
       external: true,
     },
     {
-      n: '04',
       name: 'Email',
       handle: 'outofordinary.official@gmail.com',
       href: 'mailto:outofordinary.official@gmail.com',
@@ -51,39 +46,22 @@ export default function ContactPage() {
     },
   ]
 
-  const [l1, l2, l3] = t.contact.title_lines
+  const [l1, l2] = t.contact.title_lines
 
   return (
     <main className="ordi-contact">
       <header className="ordi-contact__hero">
-        <MonoTag>{t.contact.kicker}</MonoTag>
         <h1 className="ordi-display-xl">
-          <span>{l1}</span>
-          <span>
-            <em>{l2}</em>
-          </span>
-          <span>{l3}</span>
+          {l1} <em>{l2}</em>
         </h1>
         <p className="ordi-contact__lede">{t.contact.lede}</p>
       </header>
 
       <section className="ordi-contact__channels">
-        <SectionHead
-          kicker={t.contact.channels_kicker}
-          title={
-            <span>
-              {lang === 'en' ? 'Four ways to ' : 'สี่ช่องทาง'}
-              <em>{lang === 'en' ? 'reach us' : 'ติดต่อเรา'}</em>.
-            </span>
-          }
-        />
         <ul className="ordi-contact__grid">
           {channels.map((c) => (
-            <li key={c.n} className="ordi-contact__card">
-              <MonoTag>N°{c.n}</MonoTag>
-              <h3 className="ordi-display-sm">
-                <em>{c.name}</em>
-              </h3>
+            <li key={c.name} className="ordi-contact__card">
+              <h2 className="ordi-display-sm">{c.name}</h2>
               <p className="ordi-contact__handle">{c.handle}</p>
               <p className="ordi-contact__desc">{c.desc}</p>
               <a
@@ -92,7 +70,7 @@ export default function ContactPage() {
                 rel={c.external ? 'noopener noreferrer' : undefined}
                 className="ordi-btn ordi-btn--ghost ordi-btn--full"
               >
-                {t.contact.open_label} {c.name} →
+                {t.contact.open_label} {c.name}
               </a>
             </li>
           ))}
@@ -101,10 +79,7 @@ export default function ContactPage() {
 
       <section className="ordi-contact__studio">
         <div className="ordi-contact__studio-copy">
-          <MonoTag>{t.contact.studio_kicker}</MonoTag>
-          <h2 className="ordi-display-md">
-            <em>{t.contact.studio_title}</em>
-          </h2>
+          <h2 className="ordi-display-lg">{t.contact.studio_title}</h2>
           <p>{t.contact.studio_body}</p>
           <dl className="ordi-contact__meta">
             <div>
