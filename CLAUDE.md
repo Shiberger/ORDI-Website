@@ -14,13 +14,25 @@
 - **Primary audience:** International customers (English) + Thai customers (secondary)
 - **Order volume expectation:** Low-to-medium — most orders flow through TikTok Shop / Shopee
 - **Web role:** Brand portfolio + premium order channel for direct customers
-- **Tone:** Editorial, gallery-like, monochrome, quiet confidence
+- **Tone:** Editorial, gallery-like, quiet confidence. The page is paper and ink; colour comes from the paintings
+- **Campaign:** "A Gallery of Scents" / The Gallery Series — one painting per fragrance, wrapped around its carton
 
 ### Product Range
-- 5 fragrances (N°01–N°05), each in 50ml and 12ml sizes
-- All Eau de Parfum (18% concentration)
+- 6 fragrances, each in 50ml and 12ml sizes, numbered in the order of the collectible postcards:
+
+| N° | Fragrance | 50ml | 12ml |
+|---|---|---|---|
+| 01 | CLOUD FON | 1,690 | 590 |
+| 02 | BEIPU OOLONG (北埔烏龍) | 1,690 | 590 |
+| 03 | SEA BREEZE | 1,390 | 390 |
+| 04 | GOOD BOY | 1,390 | 390 |
+| 05 | DROWNING LOVE | 1,390 | 390 |
+| 06 | HOT DILF | 1,390 | 390 |
+
+- Prices are THB as of 2026-12-24. Supabase is the source of truth; the studio edits them from the dashboard
+- All Eau de Parfum (20% concentration)
 - Hand-bottled in small batches of 300
-- Price range: 690 THB (12ml) — 2,190 THB (50ml)
+- BEIPU OOLONG's four notes are unranked: they sit in `notes_heart` with top and base empty, and the product page lists them without tiers
 
 ---
 
@@ -32,9 +44,11 @@
 | Framework | Next.js 15 (App Router) | SSG for SEO, file routing, API routes |
 | Language | TypeScript | Type safety for products, orders, schemas |
 | Styling | Plain CSS (existing tokens) | Already designed, no Tailwind needed |
+| Type | Baskervville + Satoshi; Noto Serif Thai + IBM Plex Sans Thai | Matches the packaging, with real Thai counterparts |
+| Motion | GSAP ScrollTrigger, native scrolling | Reveals only; no smooth-scroll library |
 | Database | Supabase PostgreSQL | Free tier, RLS, integrated auth |
 | Auth | Supabase Auth | Admins now; customer OAuth in Phase 5 |
-| Payment | Stripe Checkout (hosted) | International cards, no PCI burden |
+| Payment | Shopee hand-off today; Stripe Checkout (hosted) built but switched off | `CHECKOUT_ENABLED` in `front-end/lib/commerce.ts` |
 | CMS | The `admin/` dashboard | Products + journal live in Postgres, edited in-house |
 | Images | next/image + Supabase Storage | Brand art ships in the bundle as WebP; product shots upload from the dashboard |
 | Email | Resend (transactional) | Good Thai deliverability |
@@ -85,20 +99,30 @@ ORDI-Website/                     # npm workspaces root — run every command fr
 │   │   ├── globals.css
 │   │   ├── sitemap.ts / robots.ts / not-found.tsx
 │   │
+│   ├── assets/gallery/           # Gallery Series art, one folder per fragrance
+│   ├── scripts/
+│   │   └── derive-gallery-art.py # Brand archive → the WebP in assets/gallery
+│   │
 │   ├── components/
-│   │   ├── layout/               # Nav, Footer, CartDrawer, MobileMenu
-│   │   ├── product/              # ProductDetail
-│   │   ├── journal/              # JournalArticle
-│   │   ├── checkout/             # ClearCartOnMount
-│   │   └── ui/                   # MonoTag, SectionHead, Marquee, BottleSlot
+│   │   ├── home/                 # HomeHero
+│   │   ├── layout/               # Nav, Footer, CartDrawer, MobileMenu, ScrollReveal
+│   │   ├── product/              # ProductDetail, ProductCard, ShopView, GalleryWall, FeaturedPerfume, BuyButton
+│   │   ├── journal/              # JournalArticle, JournalCard
+│   │   ├── cart/                 # CartView (parked while checkout is off)
+│   │   ├── checkout/             # CheckoutFlow (parked), ClearCartOnMount
+│   │   └── ui/                   # BottleSlot, BrandMark, LangToggle, MonoTag, SectionHead
 │   │
 │   ├── lib/
 │   │   ├── stripe/server.ts      # Lazy Stripe client
 │   │   ├── email/                # Resend order confirmation
 │   │   ├── data/catalog.ts       # Supabase reads + seed fallback
 │   │   ├── data/ui-strings.ts    # EN/TH dictionaries
-│   │   ├── data/product-images.ts
+│   │   ├── data/gallery.ts       # Bundled art + painting copy per product id
+│   │   ├── data/journal-images.ts
 │   │   ├── context/AppContext.tsx
+│   │   ├── commerce.ts           # CHECKOUT_ENABLED, SHOPEE_STORE_URL
+│   │   ├── product.ts            # noteTiers, priceFrom, priceFor
+│   │   ├── social.ts             # Instagram and TikTok URLs
 │   │   ├── shipping.ts           # Server-authoritative carrier rates
 │   │   └── utils.ts
 │   │
@@ -133,8 +157,8 @@ ORDI-Website/                     # npm workspaces root — run every command fr
 │       └── utils.ts              # formatPrice, generateOrderId, slugify…
 │
 ├── back-end/                     # ordi-backend · SQL + operational scripts
-│   ├── supabase/migrations/      # 0001_core_schema, 0002_content_schema
-│   └── scripts/                  # seed.ts, make-admin.ts
+│   ├── supabase/migrations/      # 0001 … 0008, see §5
+│   └── scripts/                  # seed, create-admin, make-admin, set-prices, inspect-catalog
 │
 ├── package.json                  # Workspaces + top-level scripts
 ├── CLAUDE.md / Project-dev.md / README.md
@@ -165,20 +189,24 @@ from the repo root:
 
 | URL | Purpose | Render |
 |---|---|---|
-| `/` | Home | SSG |
-| `/shop` | Product listing | SSG |
+| `/` | Home | SSG, on-demand only |
+| `/shop`, `/shop?size=12` | Product listing, by bottle size | SSG, on-demand only |
 | `/shop/[slug]` | Product detail | SSG + ISR (1h, on-demand) |
 | `/about` | Brand story | SSG |
 | `/journal` | Journal index | SSG |
 | `/journal/[slug]` | Journal post | SSG + ISR (1h, on-demand) |
 | `/membership` | Tier overview | SSG |
-| `/cart` | Cart page | CSR |
-| `/checkout` | 3-step checkout → Stripe | CSR |
+| `/cart` | Cart page | Redirects to `/shop` while checkout is off |
+| `/checkout` | 3-step checkout → Stripe | Redirects to `/shop` while checkout is off |
 | `/checkout/success` | Post-payment receipt | SSR (dynamic) |
 | `/account` | Member dashboard | CSR (mock until Phase 5) |
 | `/api/checkout/session` | Creates the order + Stripe session | Route handler |
 | `/api/webhooks/stripe` | Payment lifecycle | Route handler |
 | `/api/revalidate` | Bearer-token ISR purge | Route handler |
+
+**On-demand only** means the page has no timed revalidate. A dashboard save
+purges it; a change made straight in the database (a migration, a script) does
+not appear until `ordi-web` is redeployed.
 
 ### Dashboard — `admin/` (admin.ordibkk.com)
 
@@ -199,6 +227,7 @@ additionally bounces anonymous visitors to `/login`.
 ### Locale Strategy
 - Default locale: `en`, secondary `th`
 - Client-side switch via React Context + localStorage (no URL prefix)
+- Switching refetches the page (`router.refresh()`) behind a short fade; scroll position and chosen size are kept
 - UI chrome lives in `lib/data/ui-strings.ts`; product and journal copy is
   stored bilingually in Supabase and edited from the dashboard
 
@@ -217,6 +246,10 @@ Dashboard — add a migration instead.
 | `0003_product_featured.sql` | `products.featured` — the home-page spotlight flag |
 | `0004_cloud_fon_launch.sql` | Data only — N°05 goes on sale, hue follows its art |
 | `0005_product_image_storage.sql` | `product-images` bucket + its storage policies |
+| `0006_feature_cloud_fon.sql` | Data only — CLOUD FON takes the home-page band |
+| `0007_cloud_fon_pricing.sql` | Data only — CLOUD FON pricing |
+| `0008_gallery_series.sql` | Data only — BEIPU OOLONG, renumbering, new hues, HOT DILF copy. Applied to production 2026-12-24 through the API, so Supabase's migration history does not list it |
+| `0009_beipu_journal.sql` | Data only — the BEIPU OOLONG journal entry. Run after the storefront that carries its images is deployed |
 
 ### Content tables
 
@@ -305,6 +338,11 @@ Then: `/auth/login`, `/auth/register`, `/auth/callback`, a storefront
 
 ## 7. Payment Flow (Stripe Checkout)
 
+> **Switched off.** `CHECKOUT_ENABLED = false` in `front-end/lib/commerce.ts`.
+> Every buy button opens the Shopee store, `/cart` and `/checkout` redirect to
+> `/shop`, and `POST /api/checkout/session` answers 503. Setting the flag to
+> `true` restores the flow below.
+
 ### Why Stripe Checkout (not Elements)
 Hosted page = zero PCI scope, built-in fraud checks, automatic 3D Secure,
 mobile-optimised, receipt emails included.
@@ -362,6 +400,9 @@ with `checkout.session.completed`, `checkout.session.expired`,
 ---
 
 ## 8. Social Order Buttons
+
+> **Not built.** This is the Phase 6 spec. Today `BuyButton` links to the Shopee
+> store front for every fragrance, and the footer links Instagram, TikTok and Shopee.
 
 For customers who prefer not to use Stripe (Thai customers especially), every Product page and Checkout shows alternative channels.
 
@@ -495,14 +536,15 @@ bundle.
 
 ### Content → storefront propagation
 
-Storefront product and journal pages are statically generated with
-`revalidate = 3600`. On every save the dashboard also calls
+Storefront product and journal detail pages are statically generated with
+`revalidate = 3600`; `/`, `/shop` and `/journal` have no timer. On every save the dashboard also calls
 `POST {STOREFRONT_URL}/api/revalidate` with a bearer `REVALIDATE_SECRET` and the
-affected paths, so edits appear immediately instead of within the hour.
+affected paths, so edits appear immediately.
 
-The call is deliberately **non-fatal**: the row is already committed and the
-hourly revalidate is the backstop, so a failed ping logs and moves on rather
-than turning a successful save into an error.
+The call is deliberately **non-fatal**: the row is already committed, so a failed
+ping logs and moves on rather than turning a successful save into an error. The
+hourly revalidate is the backstop for detail pages only — if a ping fails, the
+home and listing pages stay stale until the next save or deploy.
 
 ### Where images live
 
@@ -510,7 +552,7 @@ Two homes, split by who changes them — not by file type:
 
 | Art | Home | Why |
 |---|---|---|
-| Brand + editorial (hero, journal, campaign plates) | `front-end/assets/**` as WebP, imported statically | Changes only with the design. Static imports give `next/image` build-time dimensions and a blur placeholder for free |
+| Brand + editorial (hero, Gallery Series product art, paintings, journal) | `front-end/assets/**` as WebP, imported statically | Changes only with the design. Static imports give `next/image` build-time dimensions and a blur placeholder for free |
 | Product photography | `product-images` bucket in Supabase Storage → `products.image_url` | The studio replaces a bottle shot from the dashboard without a deploy |
 
 Uploads go browser → Storage directly (`uploadProductImage()` in `@ordi/shared`),
@@ -518,7 +560,15 @@ never through a server action, so an image never travels in a Next request body.
 The bucket policies in migration 0005 are the access boundary.
 
 `getProductImage()` prefers `image_url` and falls back to the bundled art, so a
-fragrance with no upload still renders. Keep bundled art as WebP — the repo
+fragrance with no upload still renders. An upload stands in for the 50ml only;
+the 12ml always prefers bundled art. A fragrance created in the dashboard has no
+entry in `lib/data/gallery.ts`, so it has no painting sections until one is added.
+
+Gallery Series art is derived, never hand-exported. When a master changes, run
+`python3 front-end/scripts/derive-gallery-art.py <path to the brand archive>`.
+The archive is about 30 GB, stays outside the repo and is only ever read.
+
+Keep bundled art as WebP — the repo
 carried 35 MB of PNG before the conversion and now carries 4 MB.
 
 ### Writing new dashboard features
@@ -592,6 +642,27 @@ npm run dev:admin   # dashboard   :3001
 ```
 
 These tokens are sacred — preserved from the design prototype.
+
+### Added by the Gallery Series rebrand
+
+```css
+:root {
+  --paper-3: #E2DCD0;           /* the painting wall */
+  --light: #FFF9E9;             /* light ink over photographs and dark sleeves */
+  --sans: "Satoshi", …;         /* body and labels */
+  --serif: Baskervville, …;     /* titles, as on the packaging */
+  --track-caps: 0.08em;
+  --track-display: -0.015em;
+  --lead-display: 1.06;
+}
+```
+
+- Baskerville for titles, Satoshi for everything you read or press.
+- `html:lang(th)` resets tracking to 0, opens display leading to 1.4 and turns
+  italics off: Thai stacks marks above and below, and has no italic.
+- Letter spacing and display leading always go through these tokens, never a
+  literal, or Thai breaks.
+- `--gutter-x` and `--section-y` step down at 1024px and 768px.
 
 ---
 
