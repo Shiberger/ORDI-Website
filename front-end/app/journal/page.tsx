@@ -3,9 +3,8 @@
 import Link from 'next/link'
 import { useApp } from '@/lib/context/AppContext'
 import { JournalCard } from '@/components/journal/JournalCard'
-import { getJournalImage } from '@/lib/data/journal-images'
+import { getJournalFeatureImage, getJournalImage } from '@/lib/data/journal-images'
 import { BottleSlot } from '@/components/ui/BottleSlot'
-import FeatureImage from '@/assets/journal/cloud-fon_feature_article.webp'
 
 export default function JournalPage() {
   const { lang, journal } = useApp()
@@ -26,8 +25,8 @@ export default function JournalPage() {
       <Link href={`/journal/${feature.slug}`} className="ordi-journal__feature">
         <div className="ordi-journal__feature-media">
           <BottleSlot
-            placeholder="Feature article"
-            image={FeatureImage}
+            placeholder={feature.title[lang]}
+            image={getJournalFeatureImage(feature.slug)}
             alt={feature.title[lang]}
             sizes="(max-width: 768px) 100vw, 760px"
             quality={90}

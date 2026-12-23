@@ -68,7 +68,7 @@ def save(src: Path, dest: Path, width: int, quality: int = 80) -> None:
         im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     dest.parent.mkdir(parents=True, exist_ok=True)
     im.save(dest, "WEBP", quality=quality, method=6)
-    print(f"{dest.relative_to(OUT)}  {im.width}x{im.height}  {dest.stat().st_size // 1024} KB")
+    print(f"{dest.relative_to(OUT.parent)}  {im.width}x{im.height}  {dest.stat().st_size // 1024} KB")
 
 
 for slug, (name, folder, revision) in FRAGRANCES.items():
@@ -131,7 +131,7 @@ def raise_wall(im: Image.Image, extra: int) -> Image.Image:
 
 def save_image(im: Image.Image, dest: Path, quality: int) -> None:
     im.save(dest, "WEBP", quality=quality, method=6)
-    print(f"{dest.relative_to(OUT)}  {im.width}x{im.height}  {dest.stat().st_size // 1024} KB")
+    print(f"{dest.relative_to(OUT.parent)}  {im.width}x{im.height}  {dest.stat().st_size // 1024} KB")
 
 
 wide = raise_wall(CLEAN.resize((3240, 1440), Image.LANCZOS), 600)
@@ -152,3 +152,13 @@ save(
     1440,
     84,
 )
+
+# Journal entry JRN.004, from the nine-chapter "A Study of Tea" campaign.
+TEA = CAMPAIGN / "01_BEIPU_OOLONG" / "03_SOURCE_IMAGES"
+JOURNAL = OUT.parent / "journal"
+# Cropped low, so the loose tea survives the 5:4 frame on the journal index.
+table = load(TEA / "POST_01_THE_ORIGIN" / "BEIPU_POST01_SOURCE_A_TEA_TABLE_v01.png")
+save_image(table.crop((0, 420, 1122, 1402)), JOURNAL / "beipu-oolong_feature_article.webp", 88)
+# All four notes in one frame: tea, wood, hay and the linen that stands for musk.
+notes = load(TEA / "POST_07_THE_OLFACTORY_STUDY" / "BEIPU_POST07_SOURCE_A_THE_OLFACTORY_STUDY_v01.png")
+save_image(notes.crop((0, 560, 1122, 1191)), JOURNAL / "jrn-004.webp", 88)

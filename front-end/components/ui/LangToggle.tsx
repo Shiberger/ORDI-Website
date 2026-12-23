@@ -9,14 +9,15 @@ const LANGS: { id: Lang; short: string; name: string }[] = [
 ]
 
 export function LangToggle() {
-  const { lang, setLang } = useApp()
+  const { lang, pendingLang, setLang } = useApp()
+  const shown = pendingLang ?? lang
   return (
     <div className="ordi-lang" role="group" aria-label="Language">
       {LANGS.map((l) => (
         <button
           key={l.id}
           type="button"
-          aria-pressed={lang === l.id}
+          aria-pressed={shown === l.id}
           aria-label={l.name}
           onClick={() => setLang(l.id)}
         >

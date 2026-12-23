@@ -11,6 +11,7 @@ import { getJournalImage } from '@/lib/data/journal-images'
 /** Articles written about one fragrance close on its painting. */
 const paintingBySlug: Record<string, string> = {
   'cloud-fon-scent-of-air': 'cloud-fon',
+  'beipu-oolong-what-the-leaf-keeps': 'beipu-oolong',
 }
 
 type Props = { entry: JournalEntry; related: JournalEntry[] }
